@@ -1,12 +1,8 @@
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Mapeo de extensiones de archivo a tipos MIME.
- */
 public final class TiposMIME {
 
-    /** Tipo por defecto cuando la extensión es desconocida. */
     public static final String POR_DEFECTO = "application/octet-stream";
 
     private static final Map<String, String> TIPOS = Map.ofEntries(
@@ -27,12 +23,6 @@ public final class TiposMIME {
     private TiposMIME() {
     }
 
-    /**
-     * Obtiene el tipo MIME a partir de la extensión de la ruta.
-     *
-     * @param ruta ruta o nombre de archivo
-     * @return tipo MIME, o application/octet-stream si no se conoce
-     */
     public static String obtener(String ruta) {
         if (ruta == null) {
             return POR_DEFECTO;

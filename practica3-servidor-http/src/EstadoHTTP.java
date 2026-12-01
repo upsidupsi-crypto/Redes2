@@ -1,6 +1,4 @@
-/**
- * Códigos de estado HTTP usados por el servidor, con su descripción oficial.
- */
+
 public enum EstadoHTTP {
     OK(200, "OK"),
     CREATED(201, "Created"),
@@ -18,12 +16,10 @@ public enum EstadoHTTP {
         this.descripcion = descripcion;
     }
 
-    /** @return código numérico (p. ej. 404) */
     public int getCodigo() {
         return codigo;
     }
 
-    /** @return frase descriptiva (p. ej. "Not Found") */
     public String getDescripcion() {
         return descripcion;
     }

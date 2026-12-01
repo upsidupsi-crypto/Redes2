@@ -9,15 +9,9 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Servidor HTTP sobre sockets TCP puros. Un hilo aceptador adquiere un permiso
- * del semáforo contador antes de aceptar; cada trabajador lo libera en finally.
- */
 public class ServidorHTTP {
 
-    /** Máximo de clientes concurrentes (también tamaño del pool). */
     public static final int MAX_CLIENTES = 100;
-    /** Cola de conexiones pendientes del SO. */
     public static final int BACKLOG = 100;
 
     private final int puerto;
@@ -37,11 +31,6 @@ public class ServidorHTTP {
         this.escucha = escucha;
     }
 
-    /**
-     * Enlaza el puerto, crea el pool y arranca el hilo aceptador.
-     *
-     * @throws IOException si el puerto no está disponible
-     */
     public synchronized void iniciar() throws IOException {
         if (activo) {
             return;
@@ -111,9 +100,6 @@ public class ServidorHTTP {
         }
     }
 
-    /**
-     * Cierra el ServerSocket y apaga el pool de forma ordenada.
-     */
     public void detener() {
         ExecutorService poolLocal;
         ServerSocket ssLocal;
@@ -156,10 +142,6 @@ public class ServidorHTTP {
         return puerto;
     }
 
-    /**
-     * Clientes en atención = permisos usados, sin contar el permiso que
-     * el aceptador retiene mientras espera en accept().
-     */
     public int getClientesActivos() {
         int usados = MAX_CLIENTES - limiteClientes.availablePermits();
         if (aceptadorEsperando) {

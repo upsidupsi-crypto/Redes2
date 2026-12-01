@@ -7,9 +7,6 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Modelo de respuesta HTTP y serializador RFC 2616 a byte[].
- */
 public final class RespuestaHTTP {
 
     private static final DateTimeFormatter FECHA_RFC1123 =
@@ -26,23 +23,19 @@ public final class RespuestaHTTP {
         this.tipoContenido = tipoContenido;
     }
 
-    /** Respuesta 200 con contenido binario. */
     public static RespuestaHTTP ok(byte[] cuerpo, String mime) {
         return new RespuestaHTTP(EstadoHTTP.OK, cuerpo, mime);
     }
 
-    /** Respuesta con estado y contenido arbitrarios. */
     public static RespuestaHTTP conEstado(EstadoHTTP estado, byte[] cuerpo, String mime) {
         return new RespuestaHTTP(estado, cuerpo, mime);
     }
 
-    /** Respuesta con cuerpo JSON (UTF-8). */
     public static RespuestaHTTP json(EstadoHTTP estado, String json) {
         return new RespuestaHTTP(estado, json.getBytes(StandardCharsets.UTF_8),
                 TiposMIME.obtener("x.json"));
     }
 
-    /** Respuesta de error con una pequeña página HTML. */
     public static RespuestaHTTP error(EstadoHTTP estado, String mensaje) {
         String html = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>"
                 + estado.getCodigo() + " " + estado.getDescripcion() + "</title></head><body><h1>"
@@ -52,7 +45,6 @@ public final class RespuestaHTTP {
                 TiposMIME.obtener("x.html"));
     }
 
-    /** Agrega un encabezado adicional (p. ej. Allow). */
     public RespuestaHTTP agregarEncabezado(String nombre, String valor) {
         extras.put(nombre, valor);
         return this;
@@ -70,11 +62,6 @@ public final class RespuestaHTTP {
         return cuerpo.length;
     }
 
-    /**
-     * Serializa la respuesta: línea de estado, encabezados, línea vacía y cuerpo.
-     *
-     * @return bytes listos para escribirse en el socket
-     */
     public byte[] aBytes() {
         StringBuilder sb = new StringBuilder();
         sb.append("HTTP/1.1 ").append(estado.getCodigo()).append(' ')

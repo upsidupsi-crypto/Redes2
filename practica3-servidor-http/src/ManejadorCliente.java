@@ -9,15 +9,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.concurrent.Semaphore;
 import java.util.function.IntSupplier;
 
-/**
- * Runnable que atiende una conexión. El permiso del Semaphore(100) fue
- * adquirido por el aceptador; aquí se libera SIEMPRE en finally.
- */
 public class ManejadorCliente implements Runnable {
 
-    /** Tamaño de los buffers de entrada y salida: 8 KB. */
     public static final int TAM_BUFFER = 8192;
-    /** Tiempo máximo de inactividad del socket: 10 s. */
     public static final int TIMEOUT_MS = 10_000;
 
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -48,7 +42,6 @@ public class ManejadorCliente implements Runnable {
             try {
                 escucha.clientesActivosCambiados(contador.getAsInt(), maximo);
             } catch (RuntimeException e) {
-                // un fallo en la vista nunca debe afectar al servidor
             }
         }
     }
@@ -100,7 +93,6 @@ public class ManejadorCliente implements Runnable {
         }
     }
 
-    /** Aplica la semántica de cada método HTTP. */
     private RespuestaHTTP procesar(PeticionHTTP p) {
         try {
             String ruta = p.getRuta();

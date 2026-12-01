@@ -21,15 +21,10 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.util.function.Function;
 
-/**
- * Panel de control JavaFX del servidor HTTP. Recibe eventos mediante
- * {@link EscuchaServidor}; toda actualización de la UI pasa por Platform.runLater.
- */
 public class VistaServidor extends Application implements EscuchaServidor {
 
     private static final int MAX_FILAS = 1000;
 
-    /** Fila de la tabla de registro. */
     public record FilaLog(String hora, String hilo, String ip, String metodo,
                           String ruta, String codigo, String mime) {
     }
@@ -47,7 +42,6 @@ public class VistaServidor extends Application implements EscuchaServidor {
     private final TableView<FilaLog> tabla = new TableView<>();
     private final TextArea areaMensajes = new TextArea();
 
-    /** Punto de entrada de JavaFX, usado por {@link Launcher}. */
     public static void main(String[] args) {
         launch(args);
     }
@@ -166,8 +160,6 @@ public class VistaServidor extends Application implements EscuchaServidor {
         etiquetaEstado.setText(activo ? "● Activo" : "● Detenido");
         etiquetaEstado.setStyle("-fx-font-weight:bold;-fx-text-fill:" + (activo ? "#2e7d32" : "#c62828") + ";");
     }
-
-    // ---- EscuchaServidor: siempre se salta al hilo de JavaFX ----
 
     @Override
     public void peticionAtendida(String hora, String hilo, String ipCliente,

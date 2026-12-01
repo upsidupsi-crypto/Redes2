@@ -6,19 +6,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Analizador binario de peticiones HTTP (RFC 2616).
- * Lee encabezados hasta CRLF CRLF y luego exactamente Content-Length bytes de cuerpo.
- * Nunca usa lectores de texto sobre el flujo, para no corromper datos binarios.
- */
 public final class AnalizadorHTTP {
 
-    /** Tamaño máximo del bloque de encabezados: 8 KB. */
     public static final int MAX_ENCABEZADOS = 8192;
-    /** Tamaño máximo del cuerpo: 20 MB. */
     public static final int MAX_CUERPO = 20 * 1024 * 1024;
 
-    /** Petición mal formada (se responde 400). */
     public static class PeticionInvalidaException extends Exception {
         private static final long serialVersionUID = 1L;
 
@@ -29,15 +21,6 @@ public final class AnalizadorHTTP {
 
     private AnalizadorHTTP() {
     }
-
-    /**
-     * Analiza una petición completa.
-     *
-     * @param in flujo del socket
-     * @return la petición, o null si el cliente cerró sin enviar nada
-     * @throws IOException               error de red o timeout
-     * @throws PeticionInvalidaException formato inválido
-     */
     public static PeticionHTTP analizar(BufferedInputStream in)
             throws IOException, PeticionInvalidaException {
         byte[] bloque = leerEncabezados(in);
@@ -101,8 +84,6 @@ public final class AnalizadorHTTP {
         }
         return new PeticionHTTP(metodo, ruta, version, encabezados, cuerpo);
     }
-
-    /** Lee byte a byte hasta \r\n\r\n. Devuelve null si hay EOF sin datos. */
     private static byte[] leerEncabezados(BufferedInputStream in)
             throws IOException, PeticionInvalidaException {
         ByteArrayOutputStream acumulado = new ByteArrayOutputStream(512);
