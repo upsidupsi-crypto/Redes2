@@ -20,3 +20,11 @@ nbproject/
 *.log
 .DS_Store
 Thumbs.db
+
+# Musica de la practica 2: solo local
+practica2-control-flujo/music/
+
+# Practica 3: archivos generados en tiempo de ejecucion
+practica3-servidor-http/www/uploads/*
+!practica3-servidor-http/www/uploads/.gitkeep
+practica3-servidor-http/www/datos.json
