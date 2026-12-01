@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Práctica 3 – Servidor HTTP</title>
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+  <main class="contenedor">
+    <h1>Registro de perfil</h1>
+
+    <form id="formulario" class="tarjeta">
+      <label>Nombre
+        <input type="text" id="nombre" required>
+      </label>
+      <label>Edad
+        <input type="number" id="edad" min="1" max="120" required>
+      </label>
+      <label>Color favorito
+        <input type="color" id="color" value="#4a90e2">
+      </label>
+      <label>Imagen
+        <input type="file" id="imagen" accept="image/png,image/jpeg">
+      </label>
+      <button type="submit">Enviar</button>
+    </form>
+
+    <section id="resultado" class="tarjeta">
+      <h2>Datos registrados</h2>
+      <p id="sinDatos">Sin datos registrados.</p>
+      <div id="datos" hidden>
+        <p><strong>Nombre:</strong> <span id="rNombre"></span></p>
+        <p><strong>Edad:</strong> <span id="rEdad"></span></p>
+        <p><strong>Color:</strong> <span id="rColor"></span></p>
+        <img id="rImagen" alt="Imagen subida" hidden>
+      </div>
+      <div class="acciones">
+        <button type="button" id="btnRecargar" class="secundario">Recargar (GET)</button>
+        <button type="button" id="btnEliminar" class="peligro">Eliminar imagen (DELETE)</button>
+      </div>
+    </section>
+
+    <pre id="estado" class="estado">Listo.</pre>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let datosActuales = null;
+
+    function log(texto) {
+      $('estado').textContent = new Date().toLocaleTimeString() + '  ' + texto + '\n' + $('estado').textContent;
+    }
+
+    async function cargar() {
+      const r = await fetch('/datos.json', { cache: 'no-store' });
+      log('GET /datos.json -> ' + r.status);
+      if (r.status !== 200) {
+        datosActuales = null;
+        $('datos').hidden = true;
+        $('sinDatos').hidden = false;
+        $('resultado').style.borderColor = '';
+        $('resultado').style.background = '';
+        return;
+      }
+      datosActuales = await r.json();
+      $('rNombre').textContent = datosActuales.nombre;
+      $('rEdad').textContent = datosActuales.edad;
+      $('rColor').textContent = datosActuales.color;
+      $('resultado').style.borderColor = datosActuales.color;
+      $('resultado').style.background = datosActuales.color + '22';
+      $('sinDatos').hidden = true;
+      $('datos').hidden = false;
+
+      const img = $('rImagen');
+      img.hidden = true;
+      if (datosActuales.imagen) {
+        const ri = await fetch(datosActuales.imagen, { cache: 'no-store' });
+        log('GET ' + datosActuales.imagen + ' -> ' + ri.status);
+        if (ri.status === 200) {
+          img.src = datosActuales.imagen + '?t=' + Date.now();
+          img.hidden = false;
+        }
+      }
+    }
+
+    $('formulario').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      try {
+        let rutaImagen = datosActuales ? datosActuales.imagen : null;
+        const archivo = $('imagen').files[0];
+        if (archivo) {
+          const ext = archivo.type === 'image/png' ? 'png' : 'jpg';
+          rutaImagen = '/uploads/perfil.' + ext;
+          const rp = await fetch(rutaImagen, {
+            method: 'PUT',
+            headers: { 'Content-Type': archivo.type },
+            body: archivo
+          });
+          log('PUT ' + rutaImagen + ' -> ' + rp.status);
+        }
+        const cuerpo = {
+          nombre: $('nombre').value,
+          edad: Number($('edad').value),
+          color: $('color').value,
+          imagen: rutaImagen,
+          fecha: new Date().toISOString()
+        };
+        const rd = await fetch('/datos.json', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cuerpo)
+        });
+        log('POST /datos.json -> ' + rd.status);
+        await cargar();
+      } catch (e) {
+        log('Error: ' + e.message);
+      }
+    });
+
+    $('btnRecargar').addEventListener('click', cargar);
+
+    $('btnEliminar').addEventListener('click', async () => {
+      if (!datosActuales || !datosActuales.imagen) {
+        log('No hay imagen que eliminar.');
+        return;
+      }
+      const r = await fetch(datosActuales.imagen, { method: 'DELETE' });
+      log('DELETE ' + datosActuales.imagen + ' -> ' + r.status);
+      await cargar();
+    });
+
+    cargar();
+  </script>
+</body>
+</html>
