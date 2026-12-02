@@ -40,21 +40,18 @@
         <button type="button" id="btnEliminar" class="peligro">Eliminar imagen (DELETE)</button>
       </div>
     </section>
-
-    <pre id="estado" class="estado">Listo.</pre>
   </main>
 
   <script>
     const $ = (id) => document.getElementById(id);
     let datosActuales = null;
 
-    function log(texto) {
-      $('estado').textContent = new Date().toLocaleTimeString() + '  ' + texto + '\n' + $('estado').textContent;
-    }
-
     async function cargar() {
+      const img = $('rImagen');
+      img.removeAttribute('src');
+      img.hidden = true;
+
       const r = await fetch('/datos.json', { cache: 'no-store' });
-      log('GET /datos.json -> ' + r.status);
       if (r.status !== 200) {
         datosActuales = null;
         $('datos').hidden = true;
@@ -72,14 +69,15 @@
       $('sinDatos').hidden = true;
       $('datos').hidden = false;
 
-      const img = $('rImagen');
-      img.hidden = true;
       if (datosActuales.imagen) {
         const ri = await fetch(datosActuales.imagen, { cache: 'no-store' });
-        log('GET ' + datosActuales.imagen + ' -> ' + ri.status);
         if (ri.status === 200) {
           img.src = datosActuales.imagen + '?t=' + Date.now();
           img.hidden = false;
+        } else {
+          datosActuales.imagen = null;
+          img.removeAttribute('src');
+          img.hidden = true;
         }
       }
     }
@@ -92,12 +90,11 @@
         if (archivo) {
           const ext = archivo.type === 'image/png' ? 'png' : 'jpg';
           rutaImagen = '/uploads/perfil.' + ext;
-          const rp = await fetch(rutaImagen, {
+          await fetch(rutaImagen, {
             method: 'PUT',
             headers: { 'Content-Type': archivo.type },
             body: archivo
           });
-          log('PUT ' + rutaImagen + ' -> ' + rp.status);
         }
         const cuerpo = {
           nombre: $('nombre').value,
@@ -106,15 +103,14 @@
           imagen: rutaImagen,
           fecha: new Date().toISOString()
         };
-        const rd = await fetch('/datos.json', {
+        await fetch('/datos.json', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(cuerpo)
         });
-        log('POST /datos.json -> ' + rd.status);
         await cargar();
+        $('imagen').value = '';
       } catch (e) {
-        log('Error: ' + e.message);
       }
     });
 
@@ -122,11 +118,12 @@
 
     $('btnEliminar').addEventListener('click', async () => {
       if (!datosActuales || !datosActuales.imagen) {
-        log('No hay imagen que eliminar.');
         return;
       }
-      const r = await fetch(datosActuales.imagen, { method: 'DELETE' });
-      log('DELETE ' + datosActuales.imagen + ' -> ' + r.status);
+      await fetch(datosActuales.imagen, { method: 'DELETE' });
+      $('rImagen').removeAttribute('src');
+      $('rImagen').hidden = true;
+      $('imagen').value = '';
       await cargar();
     });
 

@@ -1,5 +1,7 @@
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -72,15 +74,4 @@ button.peligro { background: #c62828; }
   max-height: 320px;
   margin-top: 10px;
   border-radius: 8px;
-}
-
-.estado {
-  background: #263238;
-  color: #b2ff59;
-  padding: 12px;
-  border-radius: 8px;
-  max-height: 180px;
-  overflow: auto;
-  font-size: .85rem;
-  white-space: pre-wrap;
 }
